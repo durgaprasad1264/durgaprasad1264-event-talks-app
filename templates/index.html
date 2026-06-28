@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A sleek, modern web application to track, search, filter, and share Google Cloud BigQuery release notes and updates in real-time.">
+  <title>BigQuery Release Radar - Latest GCP Updates</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Vanilla CSS Style -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Background Decorative Orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo-title">
+        <div class="logo-container">
+          <!-- Custom SVG for BigQuery / Analytics theme -->
+          <svg class="bq-logo" viewBox="0 0 24 24" width="32" height="32" fill="none" xmlns="http://www.w3.org/2005/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="url(#logo-grad)"/>
+            <defs>
+              <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#06b6d4"/>
+                <stop offset="0.5" stop-color="#3b82f6"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="title-details">
+          <h1 id="app-main-title">BigQuery Release Radar</h1>
+          <p class="subtitle">Real-time Google Cloud BigQuery Updates & Sharing Hub</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <div class="sync-status" id="sync-status-indicator">
+          <span class="status-dot green"></span>
+          <span class="status-text" id="last-updated-text">Checking feed...</span>
+        </div>
+        <button id="refresh-btn" class="btn btn-primary btn-icon" title="Refresh Release Notes">
+          <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+          <span class="btn-text">Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filters & Toolbar -->
+    <section class="toolbar-section">
+      <div class="search-box-container">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search release notes by keywords (e.g. Gemini, partition)..." autocomplete="off">
+        <button id="search-clear-btn" class="clear-btn" style="display: none;">&times;</button>
+      </div>
+
+      <div class="filter-options">
+        <label for="filter-type-select" class="sr-only">Filter by type</label>
+        <div class="filter-chips" id="type-filter-container">
+          <button class="chip active" data-type="all">All Updates</button>
+          <button class="chip" data-type="Feature"><span class="chip-dot dot-feature"></span>Features</button>
+          <button class="chip" data-type="Issue"><span class="chip-dot dot-issue"></span>Issues</button>
+          <button class="chip" data-type="Announcement"><span class="chip-dot dot-announcement"></span>Announcements</button>
+          <button class="chip" data-type="Deprecation"><span class="chip-dot dot-deprecation"></span>Deprecations</button>
+          <button class="chip" data-type="General"><span class="chip-dot dot-general"></span>General</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="feed-main" id="feed-container">
+      <!-- Loading Skeleton State -->
+      <div class="skeleton-wrapper" id="skeleton-loader">
+        <div class="skeleton-day-card">
+          <div class="skeleton-line title-skeleton"></div>
+          <div class="skeleton-card">
+            <div class="skeleton-header">
+              <div class="skeleton-badge"></div>
+              <div class="skeleton-date"></div>
+            </div>
+            <div class="skeleton-line body-line-1"></div>
+            <div class="skeleton-line body-line-2"></div>
+            <div class="skeleton-line body-line-3"></div>
+            <div class="skeleton-footer"></div>
+          </div>
+        </div>
+        <div class="skeleton-day-card">
+          <div class="skeleton-line title-skeleton"></div>
+          <div class="skeleton-card">
+            <div class="skeleton-header">
+              <div class="skeleton-badge"></div>
+              <div class="skeleton-date"></div>
+            </div>
+            <div class="skeleton-line body-line-1"></div>
+            <div class="skeleton-line body-line-2"></div>
+            <div class="skeleton-footer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <div class="empty-icon-wrapper">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M8 12h8"></path>
+          </svg>
+        </div>
+        <h3>No Release Notes Found</h3>
+        <p>We couldn't find any updates matching your search query or filter settings.</p>
+        <button id="reset-filters-btn" class="btn btn-secondary">Clear Filters</button>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-state" id="error-state" style="display: none;">
+        <div class="error-icon-wrapper">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <h3>Failed to Retrieve Feed</h3>
+        <p id="error-message-text">An error occurred while fetching the release notes.</p>
+        <button id="retry-fetch-btn" class="btn btn-accent">Retry Loading</button>
+      </div>
+
+      <!-- Feed Content (Rendered Dynamically) -->
+      <div class="feed-content" id="feed-items" style="display: none;">
+        <!-- Javascript renders date headers and cards here -->
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 BigQuery Release Radar. Powered by Flask, HTML5, and Vanilla CSS & JS.</p>
+      <p class="source-link">
+        Data sourced directly from Google Cloud Feed: 
+        <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">BigQuery Release RSS Feed</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Tweet Modal Overlay -->
+  <div class="modal-overlay" id="tweet-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrapper">
+          <svg class="x-logo" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <h2>Compose Tweet</h2>
+        </div>
+        <button class="modal-close-btn" id="close-modal-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-instruction">Edit your post before sharing it on X (Twitter). Keeping it under 280 characters is recommended.</p>
+        
+        <div class="textarea-wrapper">
+          <textarea id="tweet-text" rows="6" maxlength="500" placeholder="What's happening?"></textarea>
+          <div class="textarea-counter">
+            <span id="char-count">0</span>/280
+          </div>
+        </div>
+
+        <div class="char-warning" id="char-limit-warning" style="display: none;">
+          ⚠️ Your tweet exceeds the standard 280-character limit. It might get truncated unless you have X Premium.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="copy-tweet-btn" class="btn btn-secondary btn-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy Text</span>
+        </button>
+        <button id="publish-tweet-btn" class="btn btn-accent btn-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+          </svg>
+          <span>Tweet Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toast-notif" style="display: none;">
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
